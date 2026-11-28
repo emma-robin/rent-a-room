@@ -2,7 +2,9 @@
   "users": [
     { "email": "marieh@gmail.com", "username": "Marie Hall", "type": "propertyholder" },
      { "email": "janesmith@gmail.com", "username": "Jane Smith", "type": "propertyholder" },
-        { "email": "lisburnestates", "username": "Lisburn Estate Agent", "type": "propertyholder" },
+        { "email": "lisburnestates@gmail.com", "username": "Lisburn Estate Agent", "type": "propertyholder" },
+       { "email": "bea@outlook.com", "username": "Belfast Estate Agent", "type": "propertyholder" },
+          { "email": "bwalters@hotmail.co.uk", "username": "Bill Walters", "type": "propertyholder" },
     { "email": "LisburnRd@outlook.co.uk", "username": "Lisburn Road House", "type": "household" },
     { "email": "Stranmillis@outlook.co.uk", "username": "Stranmillis House", "type": "household" },
     { "email": "johndoe@hotmail.com", "username": "John", "type": "individual" },
@@ -79,7 +81,7 @@
       "bedroom_width_m": 3.65,
       "accepts_pets" : true,
       "accepts_benefits": false,
-      "legislation_declared":false,
+      "legislation_declared":true,
        "house_rules": "Non-smokers preferred. Cats live here. Quiet weekday evenings."
     },
     {
@@ -129,6 +131,56 @@
   "accepts_benefits": false,
   "legislation_declared": true,
   "house_rules": "No smoking indoors. Guests welcome"
+},
+{
+  "owner_username": "Belfast Estate Agent",
+  "listing_type": "hmo_room",
+  "contract_type": "rolling_monthly",
+  "title": "Room 1 – 6-bed HMO on Dunluce Avenue",
+  "description": "Single room in a professionally managed six-bed HMO. Shared kitchen and two bathrooms. All bills included.",
+  "price": 495.00,
+  "address": "18 Dunluce Avenue, Belfast",
+  "lat": 54.585200,
+  "lng": -5.939800,
+  "move_in_date": "2027-05-01",
+  "move_out_date": null,
+  "bedrooms": 1,
+  "en_suite": false,
+  "parking": false,
+  "outdoor_space": false,
+  "kitchen_length_m": 3.80,
+  "kitchen_width_m": 2.60,
+  "bedroom_length_m": 3.20,
+  "bedroom_width_m": 2.80,
+  "accepts_pets": false,
+  "accepts_benefits": true,
+  "legislation_declared": true,
+  "house_rules": "Professional HMO. No smoking. Quiet hours after 11pm. Cleaning of communal areas included."
+},
+{
+  "owner_username": "Bill Walters",
+  "listing_type": "hmo_room",
+  "contract_type": "fixed_term_twelve_months",
+  "title": "En-suite room in 4-bed HMO near Queen's",
+  "description": "Double room with private bathroom in a four-bed HMO aimed at students. Five minutes' walk from Queen's University.",
+  "price": 620.00,
+  "address": "7 Rugby Road, Belfast",
+  "lat": 54.582000,
+  "lng": -5.931500,
+  "move_in_date": "2027-09-01",
+  "move_out_date": "2028-06-30",
+  "bedrooms": 1,
+  "en_suite": true,
+  "parking": false,
+  "outdoor_space": true,
+  "kitchen_length_m": 3.50,
+  "kitchen_width_m": 2.40,
+  "bedroom_length_m": 4.10,
+  "bedroom_width_m": 3.20,
+  "accepts_pets": false,
+  "accepts_benefits": false,
+  "legislation_declared": true,
+  "house_rules": "Student HMO. No smoking. Visitors by arrangement. Communal cleaning weekly."
 }
   ],
         
@@ -183,8 +235,9 @@
   {  "listing_title": "Modern 1-bed apartment near Queen's",    "tags": ["quiet", "en-suite"] },
   {  "listing_title": "Two bed flat Eglantine Avenue",    "tags": [ "non-smoker","parking-available", "outdoor-space"] },
   { "listing_title": "Cosy room in friendly flatshare", "tags": ["quiet", "non-smoker"] },
-  { "listing_title": "Large room with en-suite",        "tags": ["en-suite", "enjoys-parties", "outdoor-space"] }
-],
+  { "listing_title": "Large room with en-suite",        "tags": ["en-suite", "enjoys-parties", "outdoor-space"] },
+{ "listing_title": "Room 1 – 6-bed HMO on Dunluce Avenue",      "tags": ["quiet", "non-smoker", "parking-available"] },
+{ "listing_title": "En-suite room in 4-bed HMO near Queen's",   "tags": ["en-suite", "outdoor-space", "non-smoker"] }],
    
 "profileTags": [
   { "username": "John",          "tags": ["non-smoker", "has-pets", "quiet"] },

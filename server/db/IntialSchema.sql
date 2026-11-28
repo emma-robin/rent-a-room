@@ -10,7 +10,7 @@ CREATE TABLE users (
 );
 
 
-CREATE TYPE listing_type AS ENUM ('propertyholder_property', 'household_room');
+CREATE TYPE listing_type AS ENUM ('propertyholder_property', 'household_room','hmo_room');
 CREATE TYPE contract_type AS ENUM ('rolling_monthly', 'fixed_term_six_months', 'fixed_term_twelve_months', 'short_let');
 
 CREATE TABLE listings (

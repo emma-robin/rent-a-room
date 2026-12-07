@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams,useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Container, Row, Card, Badge, Button} from 'react-bootstrap';
 import { tagLabels } from '../utils';
@@ -19,6 +19,7 @@ type Housemate = {
 
 const HousemateDetail = () => {
 const { id } = useParams();
+  const navigate = useNavigate();
   const [Housemate, setHousemate] = useState<Housemate| null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +55,21 @@ const { id } = useParams();
               <Badge key={tag} bg="primary" className="me-1">{tagLabels(tag)}</Badge>
             ))}
     </div>
-  
+  <Button onClick={async () => {
+              try {
+                const res = await axios.post('/api/chats', {
+                  created_by: 1,
+                  invite_user_id: Housemate.id,  
+                  profile_id: Housemate.id,
+                  chat_name: `Chatting with ${Housemate.username}`,});
+                const newChatId = res.data.data.id;
+                navigate(`/chats/${newChatId}`);
+              } catch (err) {
+                console.error('Failed to create chat:', err);}
+            }}
+          >
+            Ask me a question
+          </Button><br />
   </Card.Body>
  
 </Card>

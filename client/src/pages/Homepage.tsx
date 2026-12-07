@@ -22,7 +22,7 @@ export default function Homepage() {
       </h2>
       <Container id="homepageContainer" className="py-3 shadow-lg" >
         <Tabs id="homepage-tab" defaultActiveKey="listings" className="mb-3">
-          <Tab className="homepage-tabs" eventKey="listings" title="Properties For Rent">
+          <Tab className="homepage-tabs" eventKey="listings" title="House">
        <Form>
           <Row className="align-items-center">
     <Col xs="auto">
@@ -42,11 +42,11 @@ export default function Homepage() {
 
 </Col><Col xs="auto" >
 <Link to={buildSearchLink('/listings')}>
-    <Button variant="primary">Find Properties for Rent</Button>
+    <Button variant="primary">Find a House for Rent</Button>
 </Link>
        </Col></Row> </Form>
           </Tab>
-          <Tab className="homepage-tabs" eventKey="sharedhomes" title="Shared Homes">
+          <Tab className="homepage-tabs" eventKey="sharedhomes" title="Rooms">
                   <Row className="align-items-center">
     <Col xs="auto">
      <Form.Label className="mb-0"> Search:</Form.Label>
@@ -62,10 +62,28 @@ export default function Homepage() {
 }}/>
     </Col> <Col xs="auto">
             <Link to={buildSearchLink('/sharedhomes')}>
-              <Button className="ms-3" variant="primary">Find Shared Homes</Button>
+              <Button className="ms-3" variant="primary">Find a Room to Rent</Button>
+                 </Link></Col></Row></Tab>
+                   <Tab className="homepage-tabs" eventKey="HMORooms" title="HMO Room">
+                  <Row className="align-items-center">
+    <Col xs="auto">
+     <Form.Label className="mb-0"> Search:</Form.Label>
+    </Col>
+    <Col>
+<Form.Control type="text" id="searchbar" className="bg-white text-black w-100" 
+      value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
+            onKeyDown={(e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    navigate(buildSearchLink('/hmorooms'));
+  }
+}}/>
+    </Col> <Col xs="auto">
+            <Link to={buildSearchLink('/hmorooms')}>
+              <Button className="ms-3" variant="primary">Find a HMO Room to Rent</Button>
             </Link></Col></Row>
           </Tab>
-          <Tab className="homepage-tabs" eventKey="housemates" title="Find Housemates">
+          <Tab className="homepage-tabs" eventKey="housemates" title="Housemates">
        <Row className="align-items-center"><Col xs="auto">
      <Form.Label className="mb-0"> Search:</Form.Label>
     </Col>
@@ -81,7 +99,7 @@ export default function Homepage() {
     </Col> <Col xs="auto">
             <Link to={buildSearchLink('/housemates')}>
            
-              <Button className="ms-3" variant="primary">Find Housemates</Button>
+              <Button className="ms-3" variant="primary">Find Housemates to Share with</Button>
            </Link></Col></Row>
           </Tab>
         </Tabs>

@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams,useNavigate  } from 'react-router-dom';
 import axios from 'axios';
 import { Container, Row, Card, Badge, Button} from 'react-bootstrap';
 import { contractLabel } from '../utils';
 import { tagLabels } from '../utils';
 
 type Listing = {
-id: number;
+  id: number;
+   user_id: number; 
   title: string;
   username: string;
   Listing_type: string;
@@ -31,8 +32,11 @@ id: number;
   tags: string[];
 };
 
+
+
 const PropertyDetail = () => {
-   const { id } = useParams();
+  const { id } = useParams();
+  const navigate = useNavigate();
   const [Listing, setListing] = useState<Listing | null>(null);;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,14 +89,29 @@ const PropertyDetail = () => {
             <li>Legislation declared: {Listing.legislation_declared ? 'Yes' : 'No'}</li>
           </ul>
           </Card.Text>
-    <div>
+    <div >
       {Listing.tags.map((tag) => (
-        <Badge key={tag} bg="primary" className="m-1" >
+        <Badge key={tag} bg="primary" className="m-2" >
           {tagLabels(tag)}<br/>
 
         </Badge>
       ))}
-    </div>
+            </div>
+            <Button onClick={async () => {
+    try {
+      const res = await axios.post('/api/chats', {
+        created_by: 1,
+        invite_user_id: Listing.user_id,  
+        listing_id: Listing.id,
+        chat_name: `Query about ${Listing.title}`,});
+      const newChatId = res.data.data.id;
+      navigate(`/chats/${newChatId}`);
+    } catch (err) {
+      console.error('Failed to create chat:', err);}
+  }}
+>
+  Enquire about this property
+</Button>
     <Card.Text className="small text-muted">
       Listed by {Listing.username}
     </Card.Text>

@@ -123,7 +123,7 @@ const applyFilters = () => {
     onChange={(e) => setMoveInDateInput(e.target.value)}
   />
                              <Form.Select  id="gender" value={genderInput}  onChange={(e) => setGenderInput(e.target.value)}>
-       <option >Select Gender</option>
+       <option ></option>
        <option value="Male">Male</option>
        <option value="Female">Female</option>
       <option value="Undeclared">Undeclared</option>

@@ -18,10 +18,13 @@ function MainBar() {
         </Navbar.Brand>
          <Nav className="me-auto">
       <Nav.Link as={Link} to="/listings">
-            Properties for Rent
+            Rent A House
           </Nav.Link>
           <Nav.Link as={Link} to="/sharedhomes">
-            Shared Homes
+            Rent A Room
+          </Nav.Link>
+           <Nav.Link as={Link} to="/hmorooms">
+            Rent A HMO Room
           </Nav.Link>
           <Nav.Link as={Link} to="/housemates">
             Find Housemates
@@ -33,7 +36,7 @@ function MainBar() {
             Your Dashboard
           </Nav.Link>
            <Nav.Link as={Link} to="/signup">
-            Sign up/Log In
+            Log In
           </Nav.Link>
         </Nav>
       </Container>

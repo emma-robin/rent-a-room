@@ -44,7 +44,6 @@ const [moveOutDateInput, setMoveOutDateInput] = useState('');
    const [outdoorSpaceInput, setOutdoorSpaceInput] = useState(false);
    const [acceptsPetsInput, setAcceptsPetsInput] = useState(false);
   const [acceptsBenefitsInput, setAcceptsBenefitsInput] = useState(false);
-  const [legislationDeclaredInput, setLegislationDeclaredInput] = useState(false);
   const [listingTagsInput, setListingtagsInput] = useState<string[]>([]);
     const [profileTagsInput, setProfiletagsInput] = useState<string[]>([]);
  const [searchInput, setSearchInput] =  useState('');
@@ -68,7 +67,6 @@ const applyFilters = () => {
   if (outdoorSpaceInput) params.outdoorSpace = 'true';
   if (acceptsPetsInput) params.acceptsPets = 'true';
   if (acceptsBenefitsInput) params.acceptsBenefits = 'true';
-  if (legislationDeclaredInput) params.legislationDeclared = 'true';
   if (listingTagsInput.length > 0) params.listingTags = listingTagsInput.join(',');
   if (profileTagsInput.length > 0) params.profileTags = profileTagsInput.join(',');
 
@@ -91,7 +89,6 @@ const applyFilters = () => {
     const outdoorSpace = searchParams.get('outdoorSpace') || '';
     const acceptsPets = searchParams.get('acceptsPets') || '';
     const acceptsBenefits = searchParams.get('acceptsBenefits') || '';
-    const legislationDeclared = searchParams.get('legislationDeclared') || '';
     const listingTags = searchParams.get('listingTags') || '';
      const profileTags = searchParams.get('profileTags') || '';
 
@@ -108,7 +105,6 @@ const applyFilters = () => {
     if (outdoorSpace) params.append('outdoorSpace', outdoorSpace);
     if (acceptsPets) params.append('acceptsPets', acceptsPets);
     if (acceptsBenefits) params.append('acceptsBenefits', acceptsBenefits);
-    if (legislationDeclared) params.append('legislationDeclared', legislationDeclared);
     if (listingTags) params.append('listingTags', listingTags);
        if (profileTags) params.append('profileTags', profileTags);
 
@@ -167,7 +163,7 @@ const applyFilters = () => {
                       /><Form.Label htmlFor="contractType">Contract Type</Form.Label>
 
    <Form.Select  id="contractType" value={contractTypeInput}  onChange={(e) => setContractTypeInput(e.target.value)}>
-       <option >Select Contract Type</option>
+       <option ></option>
        <option value="fixed_term_twelve_months">Fixed 12 months</option>
        <option value="fixed_term_six_months">Fixed 6 months</option>
       <option value="short_let">Short let</option>
@@ -175,7 +171,7 @@ const applyFilters = () => {
                             </Form.Select>
                             <Form.Label htmlFor="gender">Gender</Form.Label>
                            <Form.Select  id="gender" value={genderInput}  onChange={(e) => setGenderInput(e.target.value)}>
-       <option >Select Gender of Household</option>
+       <option ></option>
        <option value="All Male">All Male</option>
        <option value="All Female">All Female</option>
       <option value="Mixed">Mixed</option>
@@ -211,9 +207,7 @@ const applyFilters = () => {
                       <Form.Check type="switch"
           id="Accepts Benefits" checked={acceptsBenefitsInput}  onChange={(e) => setAcceptsBenefitsInput(e.target.checked)}
         label="Accepts Benefits" />
-                      <Form.Check type="switch"
-          id="legislationDeclared"  checked={legislationDeclaredInput} onChange={(e) => setLegislationDeclaredInput(e.target.checked)}
-        label="Legislation Declared" />
+                    
                           </Col>
                           <Form.Label>Tags</Form.Label>
   <div>

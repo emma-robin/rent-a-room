@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams,useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Container, Row, Card, Badge, Button} from 'react-bootstrap';
 import { contractLabel } from '../utils';
@@ -7,6 +7,7 @@ import { tagLabels } from '../utils';
 
 type SharedHome = {
   id: number;
+  user_id: number;
   title: string;
   username: string;
   listing_type: string;
@@ -39,6 +40,7 @@ type SharedHome = {
 
 export default function SharedHomeDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [SharedHome, setSharedHome] = useState<SharedHome | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -108,7 +110,22 @@ return (
               <Badge key={tag} bg="primary" className="me-1">{tagLabels(tag)}</Badge>
             ))}
 
-    </div><br/>
+          </div>
+            <Button onClick={async () => {
+              try {
+                const res = await axios.post('/api/chats', {
+                  created_by: 1,
+                  invite_user_id: SharedHome.user_id,  
+                  listing_id: SharedHome.id,
+                  chat_name: `Query about ${SharedHome.title}`,});
+                const newChatId = res.data.data.id;
+                navigate(`/chats/${newChatId}`);
+              } catch (err) {
+                console.error('Failed to create chat:', err);}
+            }}
+          >
+            Enquire about this room
+          </Button><br />
     <Card.Text className="small text-muted">
       Advertised by {SharedHome.username}
     </Card.Text>

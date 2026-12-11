@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Card, Badge, Button, Form, Accordion } from 'react-bootstrap';
-import { tagLabels, shiftPatternLabel } from '../utils';
+import { tagLabels, shiftPatternLabel } from '../utils/labelcleaner';
 import { useSearchParams  } from 'react-router-dom';
 
 type Housemates = {

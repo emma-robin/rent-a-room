@@ -14,5 +14,5 @@
     "noEmit": true,
     "allowJs": true
   },
-  "include": ["src", "src/index.tsx"]
+  "include": ["src", "src/index.tsx", "../server/utils/sessioncleaner.ts"]
 }

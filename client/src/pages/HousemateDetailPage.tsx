@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import { useParams,useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Container, Row, Card, Badge, Button} from 'react-bootstrap';
-import { tagLabels } from '../utils';
+import { tagLabels } from '../utils/labelcleaner';
 
 type Housemate = {
   id: number;
+  user_id: number;
   username: string;
   bio: string;
   budget_min: string;
@@ -55,11 +56,10 @@ const { id } = useParams();
               <Badge key={tag} bg="primary" className="me-1">{tagLabels(tag)}</Badge>
             ))}
     </div>
-  <Button onClick={async () => {
+  <Button className='mt-2' onClick={async () => {
               try {
                 const res = await axios.post('/api/chats', {
-                  created_by: 1,
-                  invite_user_id: Housemate.id,  
+                  invite_user_id: Housemate.user_id, 
                   profile_id: Housemate.id,
                   chat_name: `Chatting with ${Housemate.username}`,});
                 const newChatId = res.data.data.id;

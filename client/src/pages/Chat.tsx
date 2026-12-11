@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import axios from 'axios';
@@ -6,9 +6,10 @@ import axios from 'axios';
 type Message = {
   id: number;
   chat_id: number;
-  sender_id: number;
+  chat_name: string; 
   content: string;
   sent_at: string;
+  sender_name: string;
 };
 
 export default function ChatWindow() {
@@ -16,10 +17,14 @@ export default function ChatWindow() {
   const chatId = Number(id);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [socket] = useState(() => io());
-  //mind to change
-  const senderId = 1;
+  const [socket] = useState(() => io({ withCredentials: true }));
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  
 
+useEffect(() => {
+  messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+}, [messages]);
+  
   useEffect(() => {
     let cancelled = false;
 
@@ -51,22 +56,24 @@ export default function ChatWindow() {
     e.preventDefault();
     const trimmed = input.trim();
     if (!trimmed) return;
-    socket.emit('chat message', { chatId, content: trimmed, senderId });
+    socket.emit('chat message', { chatId, content: trimmed });
     setInput('');
   };
 
+  
+
   return (
     <div>
-      <h3>Chat {chatId}</h3>
+      <h3>{messages[0]?.chat_name || `Let's Start Talking!`}</h3>
       <ul style={{ listStyle: 'none', }}>
         {messages.map((msg) => (
           <li key={msg.id} className="mb-2">
              <div className="small text-muted text-start">
   {new Date(msg.sent_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} </div>
-            <strong>User {msg.sender_id}:</strong> {msg.content}
+          <strong>{msg.sender_name}:</strong> {msg.content}
            
           </li>
-        ))}
+        ))}<div ref={messagesEndRef} />  
       </ul>
       <form onSubmit={handleSubmit} className="d-flex gap-2">
         <input

@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams,useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Container, Row, Card, Badge, Button} from 'react-bootstrap';
-import { contractLabel } from '../utils';
-import { tagLabels } from '../utils';
+import { contractLabel } from '../utils/labelcleaner';
+import { tagLabels } from '../utils/labelcleaner';
 
 type SharedHome = {
   id: number;

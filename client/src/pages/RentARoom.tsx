@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Card, Badge, Button, Form, Accordion } from 'react-bootstrap';
-import { contractLabel } from '../utils';
-import { tagLabels } from '../utils';
+import { contractLabel } from '../utils/labelcleaner';
+import { tagLabels } from '../utils/labelcleaner';
 import { useSearchParams  } from 'react-router-dom';
 
 type SharedHomes = {

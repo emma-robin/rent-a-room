@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams,useNavigate  } from 'react-router-dom';
 import axios from 'axios';
 import { Container, Row, Card, Badge, Button} from 'react-bootstrap';
-import { contractLabel } from '../utils';
-import { tagLabels } from '../utils';
+import { contractLabel } from '../utils/labelcleaner';
+import { tagLabels } from '../utils/labelcleaner';
 
 type Listing = {
   id: number;
@@ -100,7 +100,6 @@ const PropertyDetail = () => {
             <Button onClick={async () => {
     try {
       const res = await axios.post('/api/chats', {
-        created_by: 1,
         invite_user_id: Listing.user_id,  
         listing_id: Listing.id,
         chat_name: `Query about ${Listing.title}`,});

@@ -9,6 +9,7 @@ import ChatPage from './pages/ChatPage';
 import Chat from './pages/Chat';
 import Account from './pages/Dashboard';
 import Register from './pages/SignUp';
+import LogIn from './pages/LogIn';
 import PropertyDetail from './pages/RentAHouseDetailPage';
 import SharedHomeDetail from './pages/RentARoomDetailPage';
 import HMORoomsDetail from './pages/HMORoomsDetailPage';
@@ -33,6 +34,7 @@ function App() {
           <Route path=":id" element={<Chat />} /></Route>
           <Route path="/account" element={<Account />} />
           <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<LogIn />} />
           
 
         </Routes>

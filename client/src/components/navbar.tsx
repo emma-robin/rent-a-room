@@ -35,7 +35,7 @@ function MainBar() {
           <Nav.Link as={Link} to="/dashboard">
             Your Dashboard
           </Nav.Link>
-           <Nav.Link as={Link} to="/signup">
+           <Nav.Link as={Link} to="/login">
             Log In
           </Nav.Link>
         </Nav>

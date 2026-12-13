@@ -39,7 +39,7 @@ router.post('/logout', (request: Request, response: Response) => {
   });
 });
 
-router.get('/me', async (request: Request, response: Response) => {
+router.get('/user', async (request: Request, response: Response) => {
   if (!request.session.userId) {
     return response.status(401).json({ message: 'Not authenticated' });
   }

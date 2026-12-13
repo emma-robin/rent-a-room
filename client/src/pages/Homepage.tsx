@@ -15,11 +15,12 @@ export default function Homepage() {
   };
 
    return (
-    <div>
-      <h1>Find your next home!</h1>
-      <h2 className="subtitle">
+     <div className='text-center'>
+       <br/>
+      <h3><strong>Find your next home!</strong></h3>
+      <h4 className="subtitle">
         Whether you're looking to live solo or split a place, find your next home here
-      </h2>
+      </h4><br/>
       <Container id="homepageContainer" className="py-3 shadow-lg" >
         <Tabs id="homepage-tab" defaultActiveKey="listings" className="mb-3">
           <Tab className="homepage-tabs" eventKey="listings" title="House">
@@ -29,7 +30,7 @@ export default function Homepage() {
      <Form.Label className="mb-0"> Search:</Form.Label>
     </Col>
     <Col>
-      <Form.Control type="text" id="searchbar" className="bg-white text-black w-100" 
+      <Form.Control type="text" id="searchbar" className=" text-black w-100" 
       value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
       onKeyDown={(e) => {
   if (e.key === 'Enter') {

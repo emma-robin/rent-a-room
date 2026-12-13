@@ -64,6 +64,10 @@ io.on('connection', (socket) => {
     const session = (socket.request as any).session;
   const userId = session?.userId;
   
+   if (userId) { socket.join(`user:${userId}`); 
+  }
+
+
    console.log(`[socket] connected: ${socket.id}, user: ${userId}`);
 
   socket.on('join chat', (chatId: string) => {
@@ -145,7 +149,11 @@ app.post('/api/chats', async (request: Request, response: Response) => {
        VALUES ($1, $2, 'pending', 'member')`,
       [chat.id, invite_user_id]
     );
-
+io.to(`user:${invite_user_id}`).emit('new_invite', {
+  chatId: chat.id,
+  chatName: chat.chat_name,
+  invitedBy: created_by
+});
     response.status(201).json({ status: 'success', data: chat });
   } catch (err: any) {
     console.error(err);
@@ -178,6 +186,8 @@ app.get('/api/chats', async (request: Request, response: Response) => {
 app.get('/api/chats/:id/messages', async (request: Request, response: Response) => {
   try {
     const { id } = request.params;
+    const currentUserId = request.session.userId;
+    
 const result = await pool.query(
   `SELECT m.id, m.chat_id, m.sender_id, m.content, m.sent_at, 
        u.username AS sender_name, c.chat_name
@@ -189,8 +199,14 @@ ORDER BY m.sent_at ASC`,
   [id]
     );
     
-    
-    response.json({ status: 'success', data: result.rows });
+    const memberStatus = await pool.query(
+      `SELECT cm.user_id, cm.status, u.username 
+       FROM chat_members cm
+       JOIN users u ON u.id = cm.user_id
+       WHERE cm.chat_id = $1`,
+      [id]
+    );
+    response.json({ status: 'success', data: result.rows, members: memberStatus.rows,currentUserId: currentUserId  });
   } catch (err: any) {
     console.error(err);
     response.status(500).json({ status: 'error', message: err.message });
@@ -202,4 +218,50 @@ ORDER BY m.sent_at ASC`,
 httpServer.listen(env.port, () => {
   console.log(`Server running on http://localhost:${env.port}`);
   console.log(`Environment: ${env.nodeEnv}`);
+});
+
+app.patch('/api/chats/:id/accept', async (req, res) => {
+  const userId = req.session.userId;
+  const chatId = req.params.id;
+  
+  await pool.query(
+    `UPDATE chat_members SET status = 'accepted' 
+     WHERE chat_id = $1 AND user_id = $2`,
+    [chatId, userId]
+  );
+  
+  res.json({ status: 'success' });
+});
+
+app.patch('/api/chats/:id/reject', async (req, res) => {
+  const userId = req.session.userId;
+  const chatId = req.params.id;
+  
+  await pool.query(
+    `UPDATE chat_members SET status = 'rejected' 
+     WHERE chat_id = $1 AND user_id = $2`,
+    [chatId, userId]
+  );
+  
+  res.json({ status: 'success' });
+});
+
+app.get('/api/chats/pending', async (request: Request, response: Response) => {
+  try {
+    const userId = request.session.userId;
+    if (!userId) return response.status(401).json({ message: 'Not Logged In' });
+
+    const result = await pool.query(
+      `SELECT c.id, c.chat_name, u.username AS invited_by
+       FROM chats c
+       JOIN chat_members cm ON cm.chat_id = c.id
+       JOIN users u ON u.id = c.created_by
+       WHERE cm.user_id = $1 AND cm.status = 'pending'`,
+      [userId]
+    );
+
+    response.json({ status: 'success', data: result.rows });
+  } catch (err: any) {
+    response.status(500).json({ status: 'error', message: err.message });
+  }
 });

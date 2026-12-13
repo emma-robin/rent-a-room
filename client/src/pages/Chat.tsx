@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
+import { Alert } from 'react-bootstrap';
 import { io } from 'socket.io-client';
 import axios from 'axios';
 
@@ -12,10 +13,18 @@ type Message = {
   sender_name: string;
 };
 
+type MemberStatus = {
+  user_id: number;
+  username: string;
+  status: string
+};
+
 export default function ChatWindow() {
   const { id } = useParams();
   const chatId = Number(id);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [members, setMembers] = useState<MemberStatus[]>([]);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [input, setInput] = useState('');
   const [socket] = useState(() => io({ withCredentials: true }));
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -30,8 +39,13 @@ useEffect(() => {
 
     const loadAndSubscribe = async () => {
       try {
-        const res = await axios.get<{ status: string; data: Message[] }>(`/api/chats/${chatId}/messages`);
-        if (!cancelled) setMessages(res.data.data);
+        const res = await axios.get<{ status: string; data: Message[]; members: MemberStatus[], currentUserId: number }
+        >(`/api/chats/${chatId}/messages`);
+        if (!cancelled) {
+          setMessages(res.data.data);
+          setMembers(res.data.members);
+          setCurrentUserId(res.data.currentUserId);
+        }
       } catch (err) {
         console.error('Failed to load messages:', err);
       }
@@ -45,7 +59,6 @@ useEffect(() => {
     };
 
     loadAndSubscribe();
-
     return () => {
       cancelled = true;
       socket.off('chat message');
@@ -60,11 +73,31 @@ useEffect(() => {
     setInput('');
   };
 
-  
+   
+   const findUserId = members.find(m => m.user_id === currentUserId);
+  const isRecieverLoggedIn = findUserId?.status === 'pending';
+  const pendingUsers = members.filter(m => m.status === 'pending' && m.user_id !== currentUserId);
+  const isSenderLoggedIn = pendingUsers.length > 0;
 
   return (
+    
     <div>
       <h3>{messages[0]?.chat_name || `Let's Start Talking!`}</h3>
+
+
+  {isRecieverLoggedIn && (
+        <Alert variant="warning">
+          <strong>You have not accepted this chat yet. Please accept it to reply or reject if necessary.</strong>
+        </Alert>
+      )}
+
+      {!isRecieverLoggedIn && isSenderLoggedIn && (
+        <Alert variant="warning">
+          <strong>Waiting for chat invite to be accepted by {pendingUsers.map(u => u.username).join(', ')}</strong>
+        </Alert>
+      )}
+
+
       <ul style={{ listStyle: 'none', }}>
         {messages.map((msg) => (
           <li key={msg.id} className="mb-2">

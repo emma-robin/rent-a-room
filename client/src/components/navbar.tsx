@@ -1,9 +1,16 @@
-import Container from 'react-bootstrap/Container';
-import Nav from 'react-bootstrap/Nav';
-import Navbar from 'react-bootstrap/Navbar';
-import { Link } from 'react-router-dom';
+import { Nav, Navbar, Container, Button} from 'react-bootstrap';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 function MainBar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
   return (
     
       <Navbar id="navbar"  data-bs-theme="rent-a-room" expand="lg">
@@ -35,9 +42,17 @@ function MainBar() {
           <Nav.Link as={Link} to="/dashboard">
             Your Dashboard
           </Nav.Link>
-           <Nav.Link as={Link} to="/login">
-            Log In
-          </Nav.Link>
+            {user ? (
+            <>
+              
+              <Button className='ms-2' variant="light" size="sm" onClick={handleLogout}>
+                Log out
+              </Button>
+            </>
+          ) : (
+            <Nav.Link as={Link} to="/login">Log In</Nav.Link>
+          )}
+          
         </Nav>
       </Container>
       </Navbar>

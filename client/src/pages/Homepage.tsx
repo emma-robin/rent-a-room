@@ -14,14 +14,14 @@ export default function Homepage() {
    return query ? `${basePath}?${query}` : basePath;
   };
 
-   return (
+  return (
+     <>
      <div className='text-center'>
-       <br/>
-      <h3><strong>Find your next home!</strong></h3>
-      <h4 className="subtitle">
-        Whether you're looking to live solo or split a place, find your next home here
-      </h4><br/>
-      <Container id="homepageContainer" className="py-3 shadow-lg" >
+      <h4><strong>Find your next home!</strong></h4>
+      <h5 className="subtitle mb-3">
+        Whether you're looking to live solo or split a place search below
+      </h5>
+      <Container id="homepageContainer" className="py-3" >
         <Tabs id="homepage-tab" defaultActiveKey="listings" className="mb-3">
           <Tab className="homepage-tabs" eventKey="listings" title="House">
        <Form>
@@ -84,8 +84,20 @@ export default function Homepage() {
               <Button className="ms-3" variant="primary">Find a HMO Room to Rent</Button>
             </Link></Col></Row>
           </Tab>
-          <Tab className="homepage-tabs" eventKey="housemates" title="Housemates">
-       <Row className="align-items-center"><Col xs="auto">
+  
+        </Tabs>
+      </Container>
+    </div>   
+     
+     <div className='text-center'>
+        <br />
+         <h4><strong>Find your housemates!</strong></h4>
+      <h5 className="subtitle mb-3">
+       To find your next housemates search below
+      </h5>
+        <Container id="homepageContainer" className="py-3" >
+         < div className='bg-white p-4 rounded-3'>
+       <Row className="align-items-center"><Col xs="auto" >
      <Form.Label className="mb-0"> Search:</Form.Label>
     </Col>
     <Col>
@@ -101,11 +113,11 @@ export default function Homepage() {
             <Link to={buildSearchLink('/housemates')}>
            
               <Button className="ms-3" variant="primary">Find Housemates to Share with</Button>
-           </Link></Col></Row>
-          </Tab>
-        </Tabs>
+           </Link></Col></Row></div>
+        
       </Container>
-    </div>
+      </div>  
+      </>
   );
 }
 

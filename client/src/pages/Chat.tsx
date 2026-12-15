@@ -82,8 +82,11 @@ useEffect(() => {
   return (
     
     <div>
-      <h3>{messages[0]?.chat_name || `Let's Start Talking!`}</h3>
-
+      <h3 className='text-center'>{messages[0]?.chat_name || `Let's Start Talking!`}</h3>
+     
+<h6 className="text-primary d-block m-3 text-center">
+  Say hello {members.map(m => `${m.username}${m.status === 'pending' ? ' (pending)' : ''}`).join(' + ')}!
+</h6> 
 
   {isRecieverLoggedIn && (
         <Alert variant="warning">

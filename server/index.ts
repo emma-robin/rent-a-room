@@ -114,22 +114,20 @@ app.post('/api/chats', async (request: Request, response: Response) => {
     if (!created_by) {
       return response.status(401).json({ status: 'error', message: 'Not authenticated' });
     }
-    const {listing_id, profile_id, invite_user_id, chat_name } = request.body;
+    const { listing_id, profile_id, invite_user_ids, chat_name } = request.body;
 
-    if (!invite_user_id) {
-      return response.status(400).json({
-        status: 'error',
-        message: 'invite_user_id are required',
-      });
-    }
+   if (!Array.isArray(invite_user_ids) || invite_user_ids.length === 0) {
+  return response.status(400).json({
+    status: 'error',
+    message: 'invite_user_ids must be a non-empty array',
+  });}
 
-    if (!listing_id && !profile_id) {
-      return response.status(400).json({
-        status: 'error',
-        message: 'Either listing_id or profile_id is required',
-      });
-    }
-
+if (!listing_id && !profile_id) {
+  return response.status(400).json({
+    status: 'error',
+    message: 'Either listing_id or profile_id is required',
+  });}
+    
     const chatResult = await pool.query(
       `INSERT INTO chats (chat_name, origin_listing_id, origin_profile_id, created_by)
        VALUES ($1, $2, $3, $4)
@@ -137,6 +135,21 @@ app.post('/api/chats', async (request: Request, response: Response) => {
       [chat_name || null, listing_id || null, profile_id || null, created_by]
     );
     const chat = chatResult.rows[0];
+
+for (const inviteId of invite_user_ids) {
+  await pool.query(
+    `INSERT INTO chat_members (chat_id, user_id, status, role)
+     VALUES ($1, $2, 'pending', 'member')`,
+    [chat.id, inviteId]
+      );
+    }
+    
+    for (const inviteId of invite_user_ids) {
+  io.to(`user:${inviteId}`).emit('new_invite', {
+    chatId: chat.id,
+    chatName: chat.chat_name,
+    invitedBy: created_by,
+  });}
 
     await pool.query(
       `INSERT INTO chat_members (chat_id, user_id, status, role)
@@ -147,9 +160,9 @@ app.post('/api/chats', async (request: Request, response: Response) => {
     await pool.query(
       `INSERT INTO chat_members (chat_id, user_id, status, role)
        VALUES ($1, $2, 'pending', 'member')`,
-      [chat.id, invite_user_id]
+      [chat.id, invite_user_ids]
     );
-io.to(`user:${invite_user_id}`).emit('new_invite', {
+io.to(`user:${invite_user_ids}`).emit('new_invite', {
   chatId: chat.id,
   chatName: chat.chat_name,
   invitedBy: created_by
@@ -168,16 +181,38 @@ app.get('/api/chats', async (request: Request, response: Response) => {
       return response.status(401).json({ status: 'error', message: 'Not authenticated' });
     }
     const result = await pool.query(
-      `SELECT c.id, c.chat_name, c.created_at,
-              (SELECT content FROM messages WHERE chat_id = c.id ORDER BY sent_at DESC LIMIT 1) AS last_message,
-              (SELECT sent_at FROM messages WHERE chat_id = c.id ORDER BY sent_at DESC LIMIT 1) AS last_message_at
-       FROM chats c
-       JOIN chat_members cm ON cm.chat_id = c.id
-       WHERE cm.user_id = $1 AND cm.status = 'accepted'
-       ORDER BY last_message_at DESC NULLS LAST`,
-      [userId]
-    );
+  `SELECT c.id, c.chat_name, c.created_at,
+          (SELECT content FROM messages WHERE chat_id = c.id ORDER BY sent_at DESC LIMIT 1) AS last_message,
+          (SELECT sent_at FROM messages WHERE chat_id = c.id ORDER BY sent_at DESC LIMIT 1) AS last_message_at,
+          (SELECT COUNT(*) FROM messages m
+           WHERE m.chat_id = c.id
+             AND m.id > COALESCE(cm.last_read_message_id, 0)) AS unread_count
+   FROM chats c
+   JOIN chat_members cm ON cm.chat_id = c.id
+   WHERE cm.user_id = $1 AND cm.status = 'accepted'
+   ORDER BY last_message_at DESC NULLS LAST`,
+  [userId]
+);
     response.json({ status: 'success', data: result.rows });
+  } catch (err: any) {
+    response.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+app.patch('/api/chats/:id/read', async (request: Request, response: Response) => {
+  try {
+    const userId = request.session.userId;
+    const { id: chatId } = request.params;
+    if (!userId) {
+      return response.status(401).json({ status: 'error', message: 'Not authenticated' });
+    }
+    await pool.query(
+      `UPDATE chat_members
+       SET last_read_message_id = (SELECT MAX(id) FROM messages WHERE chat_id = $1)
+       WHERE chat_id = $1 AND user_id = $2`,
+      [chatId, userId]
+    );
+    response.json({ status: 'success' });
   } catch (err: any) {
     response.status(500).json({ status: 'error', message: err.message });
   }
@@ -213,7 +248,58 @@ ORDER BY m.sent_at ASC`,
   }
 });
 
+app.post('/api/chats/:id/invite', async (request: Request, response: Response) => {
+  try {
+    const userId = request.session.userId;
+    const { id: chatId } = request.params;
+    const { invite_user_ids } = request.body;
 
+    if (!userId) {
+      return response.status(401).json({ status: 'error', message: 'Not authenticated' });
+    }
+    if (!Array.isArray(invite_user_ids) || invite_user_ids.length === 0) {
+      return response.status(400).json({ status: 'error', message: 'invite_user_ids required' });
+    }
+
+    const chatCheck = await pool.query(
+      `SELECT c.id, c.max_members,
+              (SELECT COUNT(*) FROM chat_members WHERE chat_id = c.id) AS current_members
+       FROM chats c
+       JOIN chat_members cm ON cm.chat_id = c.id
+       WHERE c.id = $1 AND cm.user_id = $2 AND cm.status = 'accepted'`,
+      [chatId, userId]
+    );
+    if (chatCheck.rows.length === 0) {
+      return response.status(404).json({ status: 'error', message: 'Chat not found or not a member' });
+    }
+
+    const { max_members, current_members } = chatCheck.rows[0];
+    if (current_members + invite_user_ids.length > max_members) {
+      return response.status(400).json({
+        status: 'error',
+        message: `Would exceed max members (${max_members})`,
+      });
+    }
+
+    for (const inviteId of invite_user_ids) {
+      await pool.query(
+        `INSERT INTO chat_members (chat_id, user_id, status, role)
+         VALUES ($1, $2, 'pending', 'member')
+         ON CONFLICT (chat_id, user_id) DO NOTHING`,
+        [chatId, inviteId]
+      );
+      io.to(`user:${inviteId}`).emit('new_invite', {
+        chatId: Number(chatId),
+        chatName: chatCheck.rows[0].id,
+        invitedBy: userId,
+      });
+    }
+
+    response.json({ status: 'success' });
+  } catch (err: any) {
+    response.status(500).json({ status: 'error', message: err.message });
+  }
+});
 
 httpServer.listen(env.port, () => {
   console.log(`Server running on http://localhost:${env.port}`);

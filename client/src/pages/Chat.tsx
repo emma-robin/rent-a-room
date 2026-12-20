@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { Alert } from 'react-bootstrap';
+import { useParams, useOutletContext } from 'react-router-dom';
+import { Alert , Button} from 'react-bootstrap';
 import { io } from 'socket.io-client';
 import axios from 'axios';
+import ModalInvite from '../components/modalinvite'
 
 type Message = {
   id: number;
@@ -19,6 +20,8 @@ type MemberStatus = {
   status: string
 };
 
+type OutletContext = { refreshChats: () => void };
+
 export default function ChatWindow() {
   const { id } = useParams();
   const chatId = Number(id);
@@ -28,6 +31,8 @@ export default function ChatWindow() {
   const [input, setInput] = useState('');
   const [socket] = useState(() => io({ withCredentials: true }));
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [showInvite, setShowInvite] = useState(false);
+  const { refreshChats } = useOutletContext<OutletContext>();
   
 
 useEffect(() => {
@@ -36,28 +41,32 @@ useEffect(() => {
   
   useEffect(() => {
     let cancelled = false;
+const loadAndSubscribe = async () => {
+  try {
+    const res = await axios.get<{ status: string; data: Message[]; members: MemberStatus[]; currentUserId: number }>(
+      `/api/chats/${chatId}/messages`
+    );
+    if (!cancelled) {
+      setMessages(res.data.data);
+      setMembers(res.data.members);
+      setCurrentUserId(res.data.currentUserId);
+    }
+  } catch (err) {
+    console.error('Failed to load messages:', err);
+  }
 
-    const loadAndSubscribe = async () => {
-      try {
-        const res = await axios.get<{ status: string; data: Message[]; members: MemberStatus[], currentUserId: number }
-        >(`/api/chats/${chatId}/messages`);
-        if (!cancelled) {
-          setMessages(res.data.data);
-          setMembers(res.data.members);
-          setCurrentUserId(res.data.currentUserId);
-        }
-      } catch (err) {
-        console.error('Failed to load messages:', err);
-      }
+  axios.patch(`/api/chats/${chatId}/read`).then(() => {
+    if (!cancelled) refreshChats();
+  }).catch(() => {});
 
-      if (!cancelled) {
-        socket.emit('join chat', chatId);
-        socket.on('chat message', (msg: Message) => {
-          setMessages((prev) => [...prev, msg]);
-        });
-      }
+  if (!cancelled) {
+    socket.emit('join chat', chatId);
+    socket.on('chat message', (msg: Message) => {
+      setMessages((prev) => [...prev, msg]);
+    });
+  }
     };
-
+    
     loadAndSubscribe();
     return () => {
       cancelled = true;
@@ -73,6 +82,19 @@ useEffect(() => {
     setInput('');
   };
 
+  const refreshMembers = async () => {
+  try {
+    const res = await axios.get<{
+      status: string;
+      data: Message[];
+      members: MemberStatus[];
+      currentUserId: number;
+    }>(`/api/chats/${chatId}/messages`);
+    setMembers(res.data.members);
+  } catch (err) {
+    console.error('Failed to refresh members:', err);
+  }
+};
    
    const findUserId = members.find(m => m.user_id === currentUserId);
   const isRecieverLoggedIn = findUserId?.status === 'pending';
@@ -82,11 +104,22 @@ useEffect(() => {
   return (
     
     <div>
+      
       <h3 className='text-center'>{messages[0]?.chat_name || `Let's Start Talking!`}</h3>
-     
-<h6 className="text-primary d-block m-3 text-center">
+      
+        <div className="row align-items-center my-3">
+  <div className="col-9">
+        <h6 className="text-primary m-3 text-center">
   Say hello {members.map(m => `${m.username}${m.status === 'pending' ? ' (pending)' : ''}`).join(' + ')}!
-</h6> 
+</h6> </div><div className="col-3 text-end"><Button
+   variant="primary" size="sm"
+  className="mb-2 ms-auto" onClick={() => setShowInvite(true)}>
+  Missing Anyone?
+      </Button>
+      <ModalInvite
+  chatId={chatId}  show={showInvite}  onHide={() => setShowInvite(false)}  onInvited={refreshMembers}
+/></div></div>
+
 
   {isRecieverLoggedIn && (
         <Alert variant="warning">

@@ -100,7 +100,7 @@ const PropertyDetail = () => {
             <Button onClick={async () => {
     try {
       const res = await axios.post('/api/chats', {
-        invite_user_id: Listing.user_id,  
+        invite_user_ids: [Listing.user_id],  
         listing_id: Listing.id,
         chat_name: `Query about ${Listing.title}`,});
       const newChatId = res.data.data.id;

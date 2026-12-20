@@ -185,63 +185,90 @@
   ],
         
  "profiles": [
-    {
-
-         "user_id":"John",
-         "bio":"24, work nights in healthcare, quiet, tidy.",
-         "gender":"Male",
-         "budget_min":300.00, 
-         "budget_max":500.00, 
-         "move_in_date":"2027-05-01",
-          "shift_pattern":"standard_shift",
-          "has_car":false,
-         "looking_for":"room"
-    },
-     {
-
-         "user_id":"Susie",
-         "bio":"PhD student, enjoys a healthy social life.",
-         "gender":"Female",
-         "budget_min":450.00, 
-         "budget_max":600.00, 
-         "move_in_date":"2027-06-01",
-          "shift_pattern":"flexible",
-          "has_car":true,
-         "looking_for":"room"
-    },
-        {
-
-         "user_id":"Lisburn Road House",
-         "bio":"Friendly house made up of young male professionals between 22-25. Mixed gender looking for someone who enjoys board games and quiet nights in",
-        "gender":"All Male",
-         "move_in_date":"2027-06-01",
-          "shift_pattern":"standard_shift",
-          "has_car":true,
-         "looking_for":"person"
-    },
+  {
+  "user_id": "John",
+  "bio": "24, work nights in healthcare, quiet, tidy.",
+  "gender": "Male",
+  "age": 24,
+  "budget_min": 300.00,
+  "budget_max": 500.00,
+  "move_in_date": "2027-05-01",
+  "minimum_term_months": 6,
+  "maximum_term_months": 12,
+  "location_preferred": "South Belfast",
+  "interests": "Board games, cooking, quiet nights in",
+  "occupation": "Professional",
+  "shift_pattern": "standard_shift",
+  "has_car": false,
+  "has_pets": true,
+  "looking_for": "room"
+},
+   {
+  "user_id": "Susie",
+  "bio": "PhD student, enjoys a healthy social life.",
+  "gender": "Female",
+  "age": 26,
+  "budget_min": 450.00,
+  "budget_max": 600.00,
+  "move_in_date": "2027-06-01",
+  "minimum_term_months": 12,
+  "maximum_term_months": 24,
+  "location_preferred": "Queen's area",
+  "interests": "Running, socialising, trying new restaurants",
+  "occupation": "Student",
+  "shift_pattern": "flexible",
+  "has_car": true,
+  "has_pets": false,
+  "looking_for": "room"
+},
       {
-
-         "user_id":"Stranmillis House",
-         "bio":"A mixed gender all PHD students at QUB and UU looking to rent out one room due to old flatmate deferring for the year. Looking someone who doesn't mind hosting afters",
-         "gender":"Mixed",
-         "move_in_date":"2027-06-01",
-          "shift_pattern":"flexible",
-          "has_car":true,
-         "looking_for":"person"
-    }
+  "user_id": "Lisburn Road House",
+  "bio": "Friendly house made up of young male professionals between 22-25. Mixed gender looking for someone who enjoys board games and quiet nights in",
+  "gender": "All Male",
+  "age": null,
+  "budget_min": 400.00,
+  "budget_max": 550.00,
+  "move_in_date": "2027-06-01",
+  "minimum_term_months": 6,
+  "maximum_term_months": 12,
+  "location_preferred": null,
+  "interests": "Board games, quiet nights in, cooking",
+  "occupation": "Professional",
+  "shift_pattern": "standard_shift",
+  "has_car": true,
+  "has_pets": false,
+  "looking_for": "person"
+},{
+  "user_id": "Stranmillis House",
+  "bio": "A mixed gender all PHD students at QUB and UU looking to rent out one room due to old flatmate deferring for the year. Looking someone who doesn't mind hosting afters",
+  "gender": "Mixed",
+  "age": null,
+  "budget_min": 500.00,
+  "budget_max": 650.00,
+  "move_in_date": "2027-06-01",
+  "minimum_term_months": 12,
+  "maximum_term_months": 24,
+  "location_preferred": null,
+  "interests": "Hosting after-parties, student nights, socialising",
+  "occupation": "Student",
+  "shift_pattern": "flexible",
+  "has_car": true,
+  "has_pets": true,
+  "looking_for": "person"
+}
   ],
 "listingTags": [
   { "listing_title": "Bright 2-bed flat",               "tags": ["en-suite", "parking-available", "outdoor-space"] },
-  {  "listing_title": "Modern 1-bed apartment near Queen's",    "tags": ["quiet", "en-suite"] },
+  {  "listing_title": "Modern 1-bed apartment near Queen's",    "tags": ["quiet", "en-suite", "Non-furnished home"] },
   {  "listing_title": "Two bed flat Eglantine Avenue",    "tags": [ "non-smoker","parking-available", "outdoor-space"] },
-  { "listing_title": "Cosy room in friendly flatshare", "tags": ["quiet", "non-smoker"] },
-  { "listing_title": "Large room with en-suite",        "tags": ["en-suite", "enjoys-parties", "outdoor-space"] },
-{ "listing_title": "Room 1 – 6-bed HMO on Dunluce Avenue",      "tags": ["quiet", "non-smoker", "parking-available"] },
-{ "listing_title": "En-suite room in 4-bed HMO near Queen's",   "tags": ["en-suite", "outdoor-space", "non-smoker"] }],
+  { "listing_title": "Cosy room in friendly flatshare", "tags": ["quiet", "non-smoker", "Single Room"] },
+  { "listing_title": "Large room with en-suite",        "tags": ["en-suite", "enjoys-parties", "outdoor-space", "Double Room" ] },
+{ "listing_title": "Room 1 – 6-bed HMO on Dunluce Avenue",      "tags": ["quiet", "non-smoker", "parking-available", "Furnished home","Bills included"] },
+{ "listing_title": "En-suite room in 4-bed HMO near Queen's",   "tags": ["en-suite", "outdoor-space", "non-smoker","Furnished home"] }],
    
 "profileTags": [
-  { "username": "John",          "tags": ["non-smoker", "has-pets", "quiet"] },
-  { "username": "Susie",     "tags": ["highly-social", "non-smoker", "tidy"] },
+  { "username": "John",          "tags": ["non-smoker", "has-pets", "quiet", "Double Room", "Furnished home"] },
+  { "username": "Susie",     "tags": ["highly-social", "non-smoker", "tidy", "Either Double or Single Room", "Prefers bills included"] },
   { "username": "Lisburn Road House",   "tags": ["tidy", "quiet", "non-smoker"] },
   { "username": "Stranmillis House",      "tags": ["enjoys-parties", "tidy"] }
 ]

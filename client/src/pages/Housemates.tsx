@@ -1,17 +1,25 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Card, Badge, Button, Form, Accordion } from 'react-bootstrap';
-import { tagLabels, shiftPatternLabel } from '../utils/labelcleaner';
+import { tagLabels, shiftPatternLabel , lookingForLabel } from '../utils/labelcleaner';
 import { useSearchParams  } from 'react-router-dom';
 
 type Housemates = {
-  id: number;
+ id: number;
+  user_id: number;
   username: string;
+  age: number;
+  occupation: string;
+  gender: string;
+  location_preferred: string;
   bio: string;
+  looking_for: string;
   budget_min: string;
   budget_max: string;
+  minimum_term_months: number;
+  maximum_term_months: number;
+  move_in_date: string;
   shift_pattern: string;
-  has_car: boolean;
   tags: string[];
 };
 
@@ -189,15 +197,22 @@ const applyFilters = () => {
         {housemates.map((housemates) => (
           <Col key={housemates.id}>
     <Card className="h-100 p-2">
-  <Card.Body>
-    <Card.Title className="text-center">{housemates.username}</Card.Title>
-    <Card.Subtitle >
+              <Card.Body>
+          <Card.Title className="text-center"><strong>{housemates.username}, {housemates.age ?? ' '}</strong></Card.Title>
+                 <Card.Subtitle >
       {housemates.bio}
-    </Card.Subtitle>
-    <Card.Text>
-     £{housemates.budget_min} - £{housemates.budget_max}
-       <br/> {shiftPatternLabel(housemates.shift_pattern)}
-          </Card.Text>
+                </Card.Subtitle>
+                <Card.Text>
+                  Budget between £{housemates.budget_min} – £{housemates.budget_max} per month
+                  <br />
+                  {housemates.occupation} with a shift pattern of {shiftPatternLabel(housemates.shift_pattern)}
+                  <br />
+                  {lookingForLabel(housemates.looking_for)} {lookingForLabel(housemates.looking_for)}
+{housemates.location_preferred ? ` in ${housemates.location_preferred}` : ''} <br />
+                    Looking to stay between {housemates.minimum_term_months} – {housemates.maximum_term_months} months  <br />
+                            
+                   </Card.Text>
+                          
     <div>
       {housemates.tags.map((tag) => (
         <Badge key={tag} bg="primary" className="m-1" >

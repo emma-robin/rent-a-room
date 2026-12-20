@@ -149,17 +149,20 @@ if (request.query.search) {
 
     //SQL
 
-const sql = `
-  SELECT 
-    listings.*, users.username, profiles.bio, profiles.budget_min, profiles.budget_max,profiles.gender,
-    COALESCE(array_agg(DISTINCT tags.label) FILTER (WHERE tags.label IS NOT NULL), '{}') AS tags
-  FROM listings 
-  JOIN users ON users.id = listings.user_id
-  LEFT JOIN profiles ON profiles.user_id = users.id
-  LEFT JOIN listing_tags ON listing_tags.listing_id = listings.id
-  LEFT JOIN tags ON tags.id = listing_tags.tag_id
-  WHERE ${conditions.join(' AND ')}
-  GROUP BY listings.id, users.username, profiles.bio, profiles.budget_min, profiles.budget_max,profiles.gender
+     const sql = `
+SELECT listings.*, users.username,
+  profiles.bio, profiles.gender, profiles.occupation, profiles.budget_min, profiles.budget_max,
+  profiles.shift_pattern, profiles.has_car, profiles.has_pets, profiles.interests,
+  profiles.location_preferred, profiles.minimum_term_months, profiles.maximum_term_months,
+  profiles.age, profiles.move_in_date AS profile_move_in_date,
+  COALESCE(array_agg(DISTINCT tags.label) FILTER (WHERE tags.label IS NOT NULL), '{}') AS tags
+FROM listings
+JOIN users ON users.id = listings.user_id
+LEFT JOIN profiles ON profiles.user_id = users.id
+LEFT JOIN listing_tags ON listing_tags.listing_id = listings.id
+LEFT JOIN tags ON tags.id = listing_tags.tag_id
+WHERE ${conditions.join(' AND ')}
+GROUP BY listings.id, users.username, profiles.id
 `;
     const listings = await pool.query(sql, values);
     response.json({ status: 'success', data: listings.rows });
@@ -176,16 +179,17 @@ router.get('/:id', async (request:Request, response: Response) => {
       try {
   const { id } = request.params;
  
-   const sql = `
-      SELECT listings.*, users.username, profiles.bio, profiles.budget_min, profiles.budget_max,
-        COALESCE(array_agg(DISTINCT tags.label) FILTER (WHERE tags.label IS NOT NULL), '{}') AS tags
-      FROM listings
-      JOIN users ON users.id = listings.user_id
-      LEFT JOIN profiles ON profiles.user_id = users.id
-      LEFT JOIN listing_tags ON listing_tags.listing_id = listings.id
-      LEFT JOIN tags ON tags.id = listing_tags.tag_id
-     WHERE listings.id = $1
-GROUP BY listings.id, users.username, profiles.bio, profiles.budget_min, profiles.budget_max;`
+        const sql = `
+   SELECT listings.*, users.username, profiles.*,
+  COALESCE(array_agg(DISTINCT tags.label) FILTER (WHERE tags.label IS NOT NULL), '{}') AS tags
+FROM listings
+JOIN users ON users.id = listings.user_id
+LEFT JOIN profiles ON profiles.user_id = users.id
+LEFT JOIN listing_tags ON listing_tags.listing_id = listings.id
+LEFT JOIN tags ON tags.id = listing_tags.tag_id
+WHERE listings.id = $1
+GROUP BY listings.id, users.username, profiles.id
+`
 const sharedhome = await pool.query(sql, [id]);
     response.json({ status: 'success', data: sharedhome.rows[0] });
   } catch (err:any) {

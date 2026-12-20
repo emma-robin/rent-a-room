@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Card, Badge, Button, Form, Accordion } from 'react-bootstrap';
 import { contractLabel } from '../utils/labelcleaner';
-import { tagLabels } from '../utils/labelcleaner';
+import { tagLabels ,shiftPatternLabel } from '../utils/labelcleaner';
 import { useSearchParams  } from 'react-router-dom';
 
 type SharedHomes = {
@@ -261,7 +261,7 @@ const applyFilters = () => {
     <Card className="h-100 p-2">
   <Card.Body>
 
-    <Card.Title className="text-center">{SharedHomes.title}</Card.Title>
+    <Card.Title className="text-center"><strong>{SharedHomes.title}</strong></Card.Title>
     <Card.Subtitle >
       £{SharedHomes.price_pcm} pcm
     </Card.Subtitle>
@@ -269,13 +269,17 @@ const applyFilters = () => {
       {contractLabel(SharedHomes.contract_type)} - {SharedHomes.bedrooms} bed
        <br/> {SharedHomes.address}
           </Card.Text>
-         About the household:
+         <strong>About the home:</strong>
+              <Card.Subtitle >
+                {SharedHomes.description} <br/><br/>
+              </Card.Subtitle>
+                <strong>About the household:</strong>
               <Card.Subtitle >
                 {SharedHomes.bio} <br/><br/><strong>Gender of household - {SharedHomes.gender}</strong>
               </Card.Subtitle>
               <Card.Text>
               
-                {SharedHomes.shift_pattern}
+                General shift pattern of {shiftPatternLabel(SharedHomes.shift_pattern)}
                     </Card.Text>
     <div>
       {SharedHomes.tags.map((tag) => (
@@ -289,7 +293,7 @@ const applyFilters = () => {
       Advertised by {SharedHomes.username}
     </Card.Text>
   </Card.Body>
-  <Button  href={`/sharedhomes/${SharedHomes.id}`} variant="outline-primary">View more Details</Button>
+  <Button href={`/sharedhomes/${SharedHomes.id}`} variant="outline-primary">View more Details</Button>
 </Card>
     </Col>
   ))}

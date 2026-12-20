@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams,useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Container, Row, Card, Badge, Button} from 'react-bootstrap';
-import { contractLabel } from '../utils/labelcleaner';
-import { tagLabels } from '../utils/labelcleaner';
+import { tagLabels, contractLabel } from '../utils/labelcleaner';
 
 type SharedHome = {
   id: number;
@@ -36,6 +35,9 @@ type SharedHome = {
   budget_max: string;
   shift_pattern: string;
   has_car: boolean;
+  occupation: string;
+  has_pets: boolean;
+  interests: string;
 };
 
 export default function SharedHomeDetail() {
@@ -79,12 +81,15 @@ return (
           <p>{SharedHome.bio}</p>
           
          
-              Household budget: £{SharedHome.budget_min} – £{SharedHome.budget_max}
+            Household budget: £{SharedHome.budget_min} – £{SharedHome.budget_max}
+        
+
              <br/> <br/>
           
           <h5>Details</h5>
             <ul>
               <li><strong>Gender of household - {SharedHome.gender}</strong></li>
+              <li>Household of {SharedHome.occupation}s with interests in {SharedHome.interests}</li>
             <li> Kitchen: Length {SharedHome.kitchen_length_m} m x Width { SharedHome.kitchen_width_m} m</li>
       <li> Bedroom: Length {SharedHome.bedroom_length_m} m x Width { SharedHome.bedroom_width_m} m</li>
             <li>Contract: {contractLabel(SharedHome.contract_type)}</li>
@@ -92,7 +97,7 @@ return (
             <li>En-suite: {SharedHome.en_suite ? 'Yes' : 'No'}</li>
             <li>Parking: {SharedHome.parking ? 'Yes' : 'No'}</li>
             <li>Outdoor space: {SharedHome.outdoor_space ? 'Yes' : 'No'}</li>
-            <li>Accepts pets: {SharedHome.accepts_pets ? 'Yes' : 'No'}</li>
+            <li>Accepts pets: {SharedHome.accepts_pets ? 'Yes' : 'No'}. {SharedHome.has_pets ? 'We currently have pets here' : 'There are no pets allowed in the property'}</li>
             <li>Accepts benefits: {SharedHome.accepts_benefits ? 'Yes' : 'No'}</li>
             <li>Legislation declared: {SharedHome.legislation_declared ? 'Yes' : 'No'}</li>
           </ul>
@@ -103,7 +108,7 @@ return (
               </Card.Subtitle>
               <Card.Text>
               
-                {SharedHome.shift_pattern}
+                We have a general shift pattern of {SharedHome.shift_pattern}
                     </Card.Text>
     <div>
       {SharedHome.tags.map((tag) => (
@@ -111,13 +116,14 @@ return (
             ))}
 
           </div>
-            <Button onClick={async () => {
-              try {
+            <Button className='mt-4' onClick={async () => {
+            try {
                 const res = await axios.post('/api/chats', {
-                  created_by: 1,
-                  invite_user_id: SharedHome.user_id,  
-                  listing_id: SharedHome.id,
-                  chat_name: `Query about ${SharedHome.title}`,});
+  invite_user_ids: [SharedHome.user_id], 
+  listing_id: SharedHome.id,
+  chat_name: `Query about ${SharedHome.title}`,
+});
+                
                 const newChatId = res.data.data.id;
                 navigate(`/chats/${newChatId}`);
               } catch (err) {

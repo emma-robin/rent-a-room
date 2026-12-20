@@ -23,11 +23,17 @@ export const listingTypeLabel = (value: string): string =>
 
 // Tag labels
 const TAGLABELS: Record<string, string> = {
+"Double Room": 'Prefer a double room',
+  "Single Room": 'Prefer a single room',
+  "Either Double or Single Room": 'Prefer either a single or double room',
+      "Prefers bills included":'Prefers bills included',
+  "Furnished home": 'Prefers a Furnished home',
+      "Non-furnished home": 'Prefers a non-furnished home',
    "en-suite": 'En-suite',
    "parking-available": 'Parking Available',
     "outdoor-space": 'Outdoor space',
     "quiet": 'Quiet',
-     "non-smoker": 'Non-smoker',
+     "non-smoker": 'A non-smoker',
      "enjoys-parties": 'Enjoys parties',
      "highly-social": 'Highly social',
       "tidy": 'Tidy',

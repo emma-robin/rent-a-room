@@ -223,7 +223,9 @@ const applyFilters = () => {
     </Card.Subtitle>
     <Card.Text>
       {contractLabel(listing.contract_type)} - {listing.bedrooms} bed
-       <br/> {listing.address}
+       <br/> {listing.address} <br /><br /> 
+                  
+                     <strong>About the home:</strong>
        <br/> {listing.description}
           </Card.Text>
     <div>

@@ -54,17 +54,25 @@ CREATE INDEX idx_listings_user ON listings(user_id);
 CREATE TYPE gender AS ENUM ('Male', 'Female','Undeclared','All Male','All Female','Mixed');
 CREATE TYPE shift_pattern AS ENUM ('standard_shift', 'nightshift_only', 'rotating_shifts','early_shift', 'late_shift','flexible' );
 CREATE TYPE looking_for AS ENUM ('room', 'person');
+CREATE TYPE occupation AS ENUM ('Professional', 'Student', 'Other');
 
 CREATE TABLE profiles (
     id              SERIAL PRIMARY KEY,
     user_id         INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
     bio             TEXT,
     gender          gender,
+    age             INTEGER,
     budget_min      NUMERIC(8,2),
     budget_max      NUMERIC(8,2),
     move_in_date    DATE,
+     minimum_term_months    INTEGER,
+     maximum_term_months    INTEGER,
+     location_preferred            TEXT,
+     interests            TEXT,
+     occupation            occupation,
     shift_pattern   shift_pattern,
     has_car         BOOLEAN DEFAULT TRUE,
+    has_pets         BOOLEAN DEFAULT TRUE,
     looking_for     looking_for NOT NULL,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -115,6 +123,16 @@ CREATE TABLE chats (
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE messages (
+    id          SERIAL PRIMARY KEY,
+    chat_id     INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    sender_id   INTEGER NOT NULL REFERENCES users(id),
+    content     TEXT NOT NULL,
+    sent_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_messages_chat ON messages(chat_id, sent_at);
+
 
 CREATE TYPE member_status AS ENUM ('pending', 'accepted', 'rejected');
 CREATE TYPE member_role AS ENUM ('owner', 'member');
@@ -126,19 +144,16 @@ CREATE TABLE chat_members (
     role            member_role NOT NULL DEFAULT 'member',
     invited_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     responded_at    TIMESTAMPTZ,
+    last_read_message_id INTEGER REFERENCES messages(id),
     PRIMARY KEY (chat_id, user_id)
 );
 
 CREATE INDEX idx_chat_members_user ON chat_members(user_id, status);
 
-
-
-CREATE TABLE messages (
-    id          SERIAL PRIMARY KEY,
-    chat_id     INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
-    sender_id   INTEGER NOT NULL REFERENCES users(id),
-    content     TEXT NOT NULL,
-    sent_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+CREATE TABLE IF NOT EXISTS user_sessions (
+  sid varchar NOT NULL PRIMARY KEY,
+  sess json NOT NULL,
+  expire timestamp(6) NOT NULL
 );
 
-CREATE INDEX idx_messages_chat ON messages(chat_id, sent_at);
+CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON user_sessions (expire);

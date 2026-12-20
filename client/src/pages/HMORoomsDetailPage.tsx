@@ -64,7 +64,7 @@ return (
     <Card className="h-100 p-2">
   <Card.Body>
           <Button href='/hmorooms' className="m-2" variant="primary" size="sm"> Back to HMO Rooms</Button>
-    <Card.Title className="text-center">{hmoroom.title}</Card.Title>
+       <Card.Title className="text-center">{hmoroom.title}</Card.Title>
     <Card.Subtitle >
       £{hmoroom.price_pcm} pcm
     </Card.Subtitle>
@@ -72,21 +72,15 @@ return (
       {contractLabel(hmoroom.contract_type)} - {hmoroom.bedrooms} bed
        <br/> {hmoroom.address}
 
-       <br/>{new Date(hmoroom.move_in_date).toLocaleDateString('en-GB')} - {new Date(hmoroom.move_out_date).toLocaleDateString('en-GB')}
- <br/>
-       <br/> {hmoroom.en_suite}
-  <h5>About the household</h5>
-          <p>{hmoroom.bio}</p>
-          
-         
-              Household budget: £{hmoroom.budget_min} – £{hmoroom.budget_max}
-             <br/> <br/>
-          
+       <br/>{new Date(hmoroom.move_in_date).toLocaleDateString('en-GB')} to {new Date(hmoroom.move_out_date).toLocaleDateString('en-GB')} 
+       <br/>   {hmoroom.description} 
+           <br/>  
+        
           <h5>Details</h5>
-            <ul>
-              <li><strong>Gender of household - {hmoroom.gender}</strong></li>
-            <li> Kitchen: Length {hmoroom.kitchen_length_m} m x Width { hmoroom.kitchen_width_m} m</li>
+          <ul>
+           <li> Kitchen: Length {hmoroom.kitchen_length_m} m x Width { hmoroom.kitchen_width_m} m</li>
       <li> Bedroom: Length {hmoroom.bedroom_length_m} m x Width { hmoroom.bedroom_width_m} m</li>
+            <li>House Rules: (hmoroom.house_rules)</li>
             <li>Contract: {contractLabel(hmoroom.contract_type)}</li>
             <li>Bedrooms: {hmoroom.bedrooms}</li>
             <li>En-suite: {hmoroom.en_suite ? 'Yes' : 'No'}</li>
@@ -97,24 +91,21 @@ return (
             <li>Legislation declared: {hmoroom.legislation_declared ? 'Yes' : 'No'}</li>
           </ul>
           </Card.Text>
-         About the household:
-              <Card.Subtitle >
-                {hmoroom.bio}
-              </Card.Subtitle>
-              <Card.Text>
-              
-                {hmoroom.shift_pattern}
-                    </Card.Text>
-    <div>
+    <div >
       {hmoroom.tags.map((tag) => (
-              <Badge key={tag} bg="primary" className="me-1">{tagLabels(tag)}</Badge>
-            ))}
+        <Badge key={tag} bg="primary" className="m-2" >
+          {tagLabels(tag)}<br/>
 
-    </div> <Button onClick={async () => {
+        </Badge>
+      ))}
+
+    </div><p className="small text-muted">
+  This is a landlord-managed HMO, you'll be sharing with other tenants arranged by the landlord.
+</p> <Button onClick={async () => {
               try {
                 const res = await axios.post('/api/chats', {
                   created_by: 1,
-                  invite_user_id: hmoroom.user_id,  
+                  invite_user_ids: [hmoroom.user_id],  
                   listing_id: hmoroom.id,
                   chat_name: `Query about ${hmoroom.title}`,});
                 const newChatId = res.data.data.id;

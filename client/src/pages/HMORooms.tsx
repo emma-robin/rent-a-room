@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Card, Badge, Button, Form, Accordion } from 'react-bootstrap';
 import { contractLabel } from '../utils/labelcleaner';
-import { tagLabels } from '../utils/labelcleaner';
+import { tagLabels ,shiftPatternLabel} from '../utils/labelcleaner';
 import { useSearchParams  } from 'react-router-dom';
 
 type HMORooms = {
@@ -17,12 +17,6 @@ type HMORooms = {
   bedrooms: number;
   legislation_declared  : boolean;
   tags: string[];
-  bio: string;
-  gender: string;
-  budget_min: string;
-  budget_max: string;
-  shift_pattern: string;
-  has_car: boolean;
 };
 
 const HMORoomsResults = () => {
@@ -260,35 +254,30 @@ const applyFilters = () => {
           <Col key={HMORooms.id}>
     <Card className="h-100 p-2">
   <Card.Body>
-
-    <Card.Title className="text-center">{HMORooms.title}</Card.Title>
+ <Card.Title className="text-center">{HMORooms.title}</Card.Title>
     <Card.Subtitle >
       £{HMORooms.price_pcm} pcm
     </Card.Subtitle>
     <Card.Text>
       {contractLabel(HMORooms.contract_type)} - {HMORooms.bedrooms} bed
-       <br/> {HMORooms.address}
+                  <br /> {HMORooms.address} <br /><br /> 
+                  
+                     <strong>About the home:</strong>
+       <br/> {HMORooms.description}
           </Card.Text>
-         About the household:
-              <Card.Subtitle >
-                {HMORooms.bio} <br/><br/><strong>Gender of household - {HMORooms.gender}</strong>
-              </Card.Subtitle>
-              <Card.Text>
-              
-                {HMORooms.shift_pattern}
-                    </Card.Text>
     <div>
       {HMORooms.tags.map((tag) => (
-        <Badge key={tag} bg="primary" className='m-1' >
-          {tagLabels(tag)}
+        <Badge key={tag} bg="primary" className="m-1" >
+          {tagLabels(tag)}<br/>
 
         </Badge>
       ))}
-    </div><br/>
+    </div>
     <Card.Text className="small text-muted">
-      Advertised by {HMORooms.username}
+      Listed by {HMORooms.username}
     </Card.Text>
   </Card.Body>
+                
   <Button  href={`/hmorooms/${HMORooms.id}`} variant="outline-primary">View more Details</Button>
 </Card>
     </Col>

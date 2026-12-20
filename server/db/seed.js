@@ -92,21 +92,28 @@ const usersResult = {};
     for (const profile of data.profiles) {
       const result = await client.query(
         `INSERT INTO profiles (
-           user_id, bio, gender, budget_min, budget_max, move_in_date,
-           shift_pattern, has_car, looking_for
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+     user_id, bio, gender, age, budget_min, budget_max, move_in_date,
+     minimum_term_months, maximum_term_months, location_preferred, interests,
+     occupation, shift_pattern, has_car, has_pets, looking_for
+   ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING id`,
         [
           usersResult[profile.user_id],
           profile.bio,
           profile.gender,
+          profile.age,
           profile.budget_min,
           profile.budget_max,
           profile.move_in_date,
+          profile.minimum_term_months,
+          profile.maximum_term_months,
+          profile.location_preferred,
+          profile.interests,
+          profile.occupation,
           profile.shift_pattern,
           profile.has_car,
+          profile.has_pets,
           profile.looking_for
-        ]
-      );
+        ]);
       profilesResult.push(result.rows[0].id);
     }
     console.log('Inserted profiles');

@@ -14,6 +14,7 @@ import hmoroomRoutes from './routes/hmorooms';
 import housematesRoutes from './routes/housemates';
 import usersRoutes from './routes/users';
 import chatRoutes from './routes/chats';
+import pollRoutes from './routes/polls';
 import { initSocket } from './config/socket';
 
 
@@ -56,6 +57,7 @@ app.use('/api/hmorooms', hmoroomRoutes);
 app.use('/api/housemates', housematesRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/chats', chatRoutes);
+app.use('/api/polls', pollRoutes);
 
 const io = initSocket(httpServer);
 io.engine.use(sessionMiddleware);

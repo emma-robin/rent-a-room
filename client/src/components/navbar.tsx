@@ -64,10 +64,10 @@ function MainBar() {
               Log out
             </Button>
           ) : (
-            <Nav.Link as={Link} to="/login" className="py-1 px-2">
-              Log In
-            </Nav.Link>
-          )}
+  <Link to="/login" className="btn btn-outline-light btn-sm px-3 py-1">
+    Log In
+  </Link>
+)}
         </Nav>
       </Container>
     </Navbar>

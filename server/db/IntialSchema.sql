@@ -157,3 +157,33 @@ CREATE TABLE IF NOT EXISTS user_sessions (
 );
 
 CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON user_sessions (expire);
+
+CREATE TYPE poll_status AS ENUM ('open', 'confirmed', 'cancelled');
+
+CREATE TABLE viewing_polls (
+  id SERIAL PRIMARY KEY,
+  chat_id INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+  created_by INTEGER NOT NULL REFERENCES users(id),
+  title VARCHAR(255),
+  status poll_status NOT NULL DEFAULT 'open',
+  confirmed_option_id INTEGER,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE viewing_poll_options (
+  id SERIAL PRIMARY KEY,
+  poll_id INTEGER NOT NULL REFERENCES viewing_polls(id) ON DELETE CASCADE,
+  proposed_time TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE viewing_poll_votes (
+  option_id INTEGER NOT NULL REFERENCES viewing_poll_options(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  PRIMARY KEY (option_id, user_id)
+);
+
+ALTER TABLE viewing_polls
+  ADD CONSTRAINT fk_confirmed_option
+  FOREIGN KEY (confirmed_option_id)
+  REFERENCES viewing_poll_options(id)
+  ON DELETE SET NULL;

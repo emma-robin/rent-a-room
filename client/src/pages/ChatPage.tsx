@@ -22,7 +22,7 @@ export default function ChatsLayout() {
   const [chats, setChats] = useState<ChatSummary[]>([]);
   const [pending, setPending] = useState<PendingChats[]>([]);
   const location = useLocation();
-    const [showNewChat, setShowNewChat] = useState(false);
+  const [showNewChat, setShowNewChat] = useState(false);
   
   
   const fetchMessages = () => {

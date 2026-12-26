@@ -200,7 +200,6 @@ router.patch('/:id/accept', async (req, res) => {
       return res.status(404).json({ message: 'No pending invite found' });
     }
 
-    // Look up the chat creator and the accepter's username
     const chatResult = await pool.query(
       `SELECT created_by, chat_name FROM chats WHERE id = $1`,
       [chatId]
@@ -260,5 +259,77 @@ router.get('/pending', async (request: Request, response: Response) => {
     response.status(500).json({ status: 'error', message: err.message });
   }
 });
+
+router.post('/:id/polls', async (request: Request, response: Response) => {
+  try {
+    const userId = request.session.userId;
+    const { id: chatId } = request.params;
+    const { title, options } = request.body;
+
+    if (!userId) {
+      return response.status(401).json({ status: 'error', message: 'Not authenticated' });}
+    if (!Array.isArray(options) || options.length < 2) {
+      return response.status(400).json({ status: 'error', message: 'At least two options are required' });  }
+
+    const memberCheck = await pool.query(
+      `SELECT 1 FROM chat_members WHERE chat_id = $1 AND user_id = $2 AND status = 'accepted'`,
+      [chatId, userId] );
+    if (memberCheck.rows.length === 0) {
+      return response.status(403).json({ status: 'error', message: 'Not a member of this chat' });
+    }
+
+    const pollResult = await pool.query(
+      `INSERT INTO viewing_polls (chat_id, created_by, title)
+       VALUES ($1, $2, $3)
+       RETURNING id, chat_id, title, status, created_at`,
+      [chatId, userId, title || null]    );
+    const poll = pollResult.rows[0];
+
+    for (const time of options) {
+      await pool.query(
+        `INSERT INTO viewing_poll_options (poll_id, proposed_time)
+         VALUES ($1, $2)`,
+        [poll.id, time]  ); }
+
+    response.status(201).json({ status: 'success', data: poll });
+  } catch (err: any) {
+    console.error(err);
+    response.status(500).json({ status: 'error', message: err.message }); }});
+
+router.get('/:id/polls', async (request: Request, response: Response) => {
+  try {
+    const userId = request.session.userId;
+    const { id: chatId } = request.params;
+
+    if (!userId) {
+      return response.status(401).json({ status: 'error', message: 'Not authenticated' }); }
+
+    const pollsResult = await pool.query(
+      `SELECT p.id, p.chat_id, p.title, p.status, p.confirmed_option_id, p.created_at,p.created_by,
+              u.username AS created_by_name
+       FROM viewing_polls p
+       JOIN users u ON u.id = p.created_by
+       WHERE p.chat_id = $1
+       ORDER BY p.created_at DESC`,
+      [chatId] );
+
+    const polls = [];
+    for (const poll of pollsResult.rows) {
+      const optionsResult = await pool.query(
+        `SELECT o.id, o.proposed_time,
+                COALESCE(array_agg(v.user_id) FILTER (WHERE v.user_id IS NOT NULL), '{}') AS voted_by,
+                COUNT(v.user_id)::int AS vote_count
+         FROM viewing_poll_options o
+         LEFT JOIN viewing_poll_votes v ON v.option_id = o.id
+         WHERE o.poll_id = $1
+         GROUP BY o.id
+         ORDER BY o.proposed_time`,
+        [poll.id]);
+      polls.push({ ...poll, options: optionsResult.rows }); }
+
+    response.json({ status: 'success', data: polls });
+  } catch (err: any) {
+    console.error(err);
+    response.status(500).json({ status: 'error', message: err.message });}});
 
 export default router;
